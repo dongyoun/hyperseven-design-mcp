@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.hypersevenlabs/hyperseven-design",
+  "title": "HyperSeven Design",
+  "description": "Lay out posters, brochures and books, draw, edit photos, export print PDF. macOS app, Linux.",
+  "version": "0.1.0",
+  "websiteUrl": "https://hypersevenlabs.com/en/design",
+  "repository": {
+    "url": "https://github.com/dongyoun/hyperseven-design-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "hyperseven-design",
+      "version": "0.9.0",
+      "runtimeHint": "npx",
+      "transport": { "type": "stdio" },
+      "packageArguments": [{ "type": "positional", "value": "mcp" }]
+    }
+  ]
+}
