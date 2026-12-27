@@ -1,5 +1,5 @@
 // Where HyperSeven Design is on this computer. Both the command line and the MCP launcher look here.
-import { existsSync } from 'node:fs'
+import { existsSync, lstatSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -15,6 +15,13 @@ export function bundled() {
 
 const local = process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local')
 
+// The Microsoft Store puts an alias in one place for every version. existsSync says no to such an alias, lstatSync sees it.
+function store() {
+  if (process.platform !== 'win32') return
+  const alias = join(local, 'Microsoft', 'WindowsApps', 'hyperseven-design.exe')
+  try { lstatSync(alias); return alias } catch {}
+}
+
 export function find() {
   const folders = {
     darwin: ['/Applications', join(homedir(), 'Applications')].map((d) => join(d, 'HyperSeven Design.app/Contents/MacOS')),
@@ -22,7 +29,7 @@ export function find() {
     linux: [bundled(), linuxDir],
   }[process.platform] ?? []
   const name = process.platform === 'win32' ? 'hyperseven-design.exe' : 'hyperseven-design'
-  return [process.env.HYPERSEVEN_DESIGN, ...folders.filter(Boolean).map((d) => join(d, name))].find((p) => p && existsSync(p))
+  return [process.env.HYPERSEVEN_DESIGN, ...folders.filter(Boolean).map((d) => join(d, name))].find((p) => p && existsSync(p)) ?? store()
 }
 
 export function missing() {
