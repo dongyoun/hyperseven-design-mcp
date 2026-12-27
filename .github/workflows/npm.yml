@@ -1,0 +1,60 @@
+name: npm packages
+
+# Builds the npm packages from the published app and tries them where only the npm registry can be reached.
+on:
+  push:
+    paths: ['npm/**', 'tests/**', '.github/workflows/npm.yml']
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  sealed:
+    name: ${{ matrix.image }} on ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, image: '18-bookworm-slim' }
+          - { runner: ubuntu-24.04, image: '24-alpine' }
+          - { runner: ubuntu-24.04-arm, image: '22-bookworm-slim' }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: node --test
+        working-directory: npm/hyperseven-design
+      - run: node npm/build.mjs out && ls -la out
+      - run: python3 tests/blocks.py blocks
+      - name: Start a private registry with the three packages
+        run: |
+          printf 'storage: ./store\nmax_body_size: 300mb\nauth: {htpasswd: {file: ./htpasswd}}\nuplinks: {}\npackages: {"**": {access: $all, publish: $all}}\n' > verdaccio.yaml
+          npx -y verdaccio@6 --config verdaccio.yaml --listen 0.0.0.0:4873 > verdaccio.log 2>&1 &
+          for i in $(seq 1 40); do curl -sf localhost:4873/-/ping && break; sleep 1; done
+          npm config set //localhost:4873/:_authToken nothing
+          for f in ./out/*.tgz; do npm publish "$f" --registry http://localhost:4873 --loglevel error; done
+      - name: Run it with nothing else reachable
+        run: |
+          docker network create --internal sealed
+          GW=$(docker network inspect sealed --format '{{(index .IPAM.Config 0).Gateway}}')
+          docker pull -q node:${{ matrix.image }}
+          docker run --rm --user node --network sealed -e SEALED=1 -e npm_config_registry=http://$GW:4873 -e npm_config_update_notifier=false \
+            -v "$PWD/blocks:/blocks:ro" -v "$PWD/tests:/tests:ro" node:${{ matrix.image }} sh /tests/run.sh /blocks
+      - if: failure()
+        run: tail -30 verdaccio.log
+  missing:
+    name: without the app on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-latest, macos-latest] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: node tests/mcp.mjs status node npm/hyperseven-design/bin/hyperseven-design.mjs mcp

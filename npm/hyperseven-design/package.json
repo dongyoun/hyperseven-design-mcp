@@ -1,0 +1,12 @@
+{
+  "name": "hyperseven-design",
+  "version": "0.0.0",
+  "description": "Command line and MCP server for HyperSeven Design: posters, brochures, books, vector art and photo edits, exported as print PDF, PSD, IDML, SVG or EPUB.",
+  "type": "module",
+  "bin": { "hyperseven-design": "bin/hyperseven-design.mjs" },
+  "files": ["bin", "NOTICE"],
+  "engines": { "node": ">=18" },
+  "keywords": ["mcp", "mcp-server", "page-layout", "desktop-publishing", "pdf", "poster", "vector-graphics", "photo-editing", "idml", "psd", "ai-agent"],
+  "mcpName": "com.hypersevenlabs/hyperseven-design",
+  "license": "MIT"
+}
