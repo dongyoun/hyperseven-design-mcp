@@ -37,7 +37,7 @@ Paste this into an agent that can run commands on your computer:
 
 ```text
 Read https://hypersevenlabs.com/design/agents.md
-and make an A4 poster for a library open day on Saturday 14 March, 10:00 to 17:00.
+and make an A4 poster for a library open day on Saturday 13 March, 10:00 to 17:00.
 Give me the document and a PDF for the print shop. Ask me before you install anything.
 ```
 
@@ -62,7 +62,7 @@ Claude Code, Codex 같은 AI가 포스터와 브로슈어, 책을 실제 문서�
 
 ```text
 https://hypersevenlabs.com/design/agents.md 를 읽고
-3월 14일 토요일 10시부터 5시까지 하는 도서관 여는 날 A4 포스터를 만들어 줘.
+3월 13일 토요일 10시부터 5시까지 하는 도서관 여는 날 A4 포스터를 만들어 줘.
 문서 파일과 인쇄용 PDF를 줘. 설치가 필요하면 먼저 나한테 물어봐.
 ```
 

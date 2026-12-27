@@ -10,7 +10,7 @@ Save this as `poster.json`:
 [
   {"op": "add_rect", "x": "-3mm", "y": "-3mm", "w": "216mm", "h": "203mm", "fill": "cmyk(90,70,20,40)", "stroke": "none"},
   {"op": "add_text", "x": "20mm", "y": "104mm", "w": "170mm", "h": "84mm", "paras": ["Open", "library day"], "size": "88pt", "leading": "94pt", "weight": 800, "fill": "cmyk(0,0,0,0)"},
-  {"op": "add_text", "x": "20mm", "y": "216mm", "w": "170mm", "h": "30mm", "paras": ["Saturday 14 March", "10:00 to 17:00"], "size": "15pt", "leading": "24pt"}
+  {"op": "add_text", "x": "20mm", "y": "216mm", "w": "170mm", "h": "30mm", "paras": ["Saturday 13 March", "10:00 to 17:00"], "size": "15pt", "leading": "24pt"}
 ]
 ```
 
