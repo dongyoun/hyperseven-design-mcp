@@ -1,6 +1,6 @@
 # hyperseven-design
 
-The command line and MCP server of [HyperSeven Design](https://hypersevenlabs.com/en/design), a page layout, drawing and photo editing app. An AI agent can build a poster, a brochure or a book from a JSON list, look at it, and export a print PDF. The person can open the same document in the Mac app and go on by hand.
+The command line and MCP server of [HyperSeven Design](https://hypersevenlabs.com/en/design), a page layout, drawing and photo editing app. An AI agent can build a poster, a brochure or a book from a JSON list, look at it, and export a print PDF. The person can open the same document in the app for macOS or Windows and go on by hand.
 
 ## Linux
 
@@ -16,7 +16,7 @@ Save this as `poster.json`:
 
 ```bash
 npx -y hyperseven-design new poster.ond --board A4
-npx -y hyperseven-design apply poster.ond "$(cat poster.json)" -o look.png
+npx -y hyperseven-design apply poster.ond poster.json -o look.png
 npx -y hyperseven-design preflight poster.ond
 npx -y hyperseven-design export poster.ond -o poster.pdf --standard x4
 ```
@@ -25,11 +25,11 @@ There is no install step. npm brings the program for your processor (x64 or arm6
 
 `npx -y hyperseven-design install` puts the program into `~/.local/opt/hyperseven-design`, for scripts and MCP clients that need a fixed path.
 
-## macOS
+## macOS and Windows
 
-Install the app first (macOS 12 or later): https://hypersevenlabs.com/en/design . This package then finds it, and the commands above work the same way.
+Install the app first: https://hypersevenlabs.com/en/design . It runs on macOS 12 or later and on Windows 10 and 11 (x64). This package then finds it, and the commands above work the same way. If PowerShell answers `running scripts is disabled on this system`, write `npx.cmd` in place of `npx`.
 
-There is no Windows version yet.
+In Windows PowerShell give a list of operations as a file, as above. It drops the quotes inside JSON on the command line.
 
 ## Connect it to an AI app
 
@@ -44,11 +44,17 @@ For other MCP clients:
 { "mcpServers": { "hyperseven-design": { "command": "npx", "args": ["-y", "hyperseven-design", "mcp"] } } }
 ```
 
-On a Mac, end with `mcp --app` to work in the document that is open in the app. The person allows the connection there and accepts or declines every change.
+On Windows, connect the installed program itself. In PowerShell:
+
+```powershell
+claude mcp add hyperseven-design "--" "$env:LOCALAPPDATA\Programs\HyperSeven Design\hyperseven-design.exe" mcp
+```
+
+With the app, end with `mcp --app` to work in the document that is open in the app. The person allows the connection there and accepts or declines every change.
 
 ## What it opens and saves
 
-- Opens IDML, AI, PSD, PDF, SVG, EPS, HWP, HWPX, DOCX, XLSX, common picture files and camera RAW. It cannot open INDD: ask for an IDML copy.
+- Opens IDML, AI, PSD, PDF, SVG, EPS, HWP, HWPX, DOCX, XLSX and common picture files. HEIC, AVIF and camera RAW open on a Mac only. It cannot open INDD: ask for an IDML copy.
 - Exports PDF (PDF/X-4, PDF/X-1a, PDF/A, PDF/UA), PSD, IDML, SVG, EPUB, PNG, JPG, TIFF and GIF.
 
 ## More
@@ -56,7 +62,7 @@ On a Mac, end with `mcp --app` to work in the document that is open in the app. 
 - Every operation: `npx -y hyperseven-design ops`. One of them with an example: `npx -y hyperseven-design help add_text`.
 - Guide for agents: https://hypersevenlabs.com/design/agents.md
 - `npx -y hyperseven-design where` prints the path of the program it found.
-- What the Mac app sends and how to turn it off: https://hypersevenlabs.com/en/privacy
+- What the app sends and how to turn it off: https://hypersevenlabs.com/en/privacy
 - Contact: hypersevenlabs@gmail.com
 
 The launcher downloads nothing by itself. Only `install` can, from hypersevenlabs.com and GitHub, and only when npm left the Linux package out. The launcher is under the MIT License. HyperSeven Design is a separate program with its own licence, which comes with the Linux package.

@@ -23,3 +23,15 @@ jobs:
       - uses: actions/checkout@v7
       - run: python3 tests/blocks.py blocks
       - run: docker run --rm --user node -v "$PWD/blocks:/blocks:ro" -v "$PWD/tests:/tests:ro" node:${{ matrix.image }} sh /tests/run.sh /blocks
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - shell: powershell
+        run: |
+          curl.exe -fsSL https://hypersevenlabs.com/design/agents.md -o guide.md
+          python tests/blocks.py blocks guide.md
+          powershell -ExecutionPolicy Bypass -File blocks/install-windows.ps1
+      - shell: bash
+        run: sh tests/run.sh blocks

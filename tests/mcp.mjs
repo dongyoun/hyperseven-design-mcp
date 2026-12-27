@@ -9,7 +9,8 @@ import assert from 'node:assert/strict'
 
 const args = process.argv.slice(2)
 const status = args[0] === 'status' && args.shift()
-const p = spawn(args[0], args.slice(1), { stdio: ['pipe', 'pipe', 'inherit'] })
+// On Windows npx is a script, and only a shell can start it.
+const p = spawn(args[0], args.slice(1), { stdio: ['pipe', 'pipe', 'inherit'], shell: process.platform === 'win32' && args[0] === 'npx' })
 setTimeout(() => { console.error('no answer in 120 seconds'); process.exit(1) }, 120_000).unref()
 const waiting = new Map()
 createInterface({ input: p.stdout }).on('line', (l) => { const m = JSON.parse(l); waiting.get(m.id)?.(m) })

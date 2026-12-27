@@ -1,11 +1,21 @@
-"""Writes the example of the npm README to files, unchanged, so that a test runs what the page says."""
+"""blocks.py <folder> [guide.md]: writes the example of the npm README, and the Windows lines of the guide, to files unchanged,
+so that a test runs what the pages say."""
 import re, sys
 from pathlib import Path
 
-here = Path(__file__).resolve().parent.parent
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
-blocks = re.findall(r"```(\w+)\n(.*?)```", (here / "npm/hyperseven-design/README.md").read_text(encoding="utf-8"), re.S)
-for name, kind, word in (("poster.json", "json", "add_rect"), ("poster.sh", "bash", "preflight poster.ond")):
-    found = [t for k, t in blocks if k == kind and word in t]
-    assert len(found) == 1, (name, len(found))
-    (out / name).write_text(found[0], encoding="utf-8")
+
+
+def block(page, kind, word):
+    found = [t for k, t in re.findall(r"```(\w+)\n(.*?)```", Path(page).read_text(encoding="utf-8"), re.S) if k == kind and word in t]
+    assert len(found) == 1, (word, len(found))
+    return found[0]
+
+
+readme = Path(__file__).resolve().parent.parent / "npm/hyperseven-design/README.md"
+files = {"poster.json": block(readme, "json", "add_rect"), "poster.sh": block(readme, "bash", "preflight poster.ond")}
+files["poster.ps1"] = files["poster.sh"]  # the same lines work in PowerShell
+if len(sys.argv) > 2:
+    files["install-windows.ps1"] = block(sys.argv[2], "powershell", "design-setup.exe")
+for name, text in files.items():
+    (out / name).write_bytes(text.encode("utf-8"))

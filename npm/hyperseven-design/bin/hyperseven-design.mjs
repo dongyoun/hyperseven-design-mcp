@@ -27,7 +27,7 @@ else {
 // Every way out is an error thrown to the caller, so that the clean-up below always runs.
 async function install() {
   const stop = (text) => { throw new Error(text) }
-  if (process.platform !== 'linux') stop(`This command is for Linux only. Get the Mac app at ${PAGE}`)
+  if (process.platform !== 'linux') stop(`This command is for Linux only. Get the app for macOS or Windows at ${PAGE}`)
   const arch = { x64: 'x64', arm64: 'arm64' }[process.arch]
   if (!arch) stop(`There is no Linux build for ${process.arch}. There is one for x64 and one for arm64.`)
 

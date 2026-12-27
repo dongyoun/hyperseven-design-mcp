@@ -9,12 +9,12 @@ const app = find()
 
 if (app) {
   // `mcp --app` works in the document that is open in the app, so the words after `mcp` go along.
-  const child = spawn(app, ['mcp', ...process.argv.slice(3)], { stdio: 'inherit' })
+  const child = spawn(app, ['mcp', ...process.argv.slice(3)], { stdio: 'inherit', windowsHide: true })
   child.on('error', (e) => { console.error(`HyperSeven Design did not start: ${e.message}`); process.exit(1) })
   child.on('exit', (code) => process.exit(code ?? 1))
   for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => child.kill(s))
 } else {
-  const text = missing() + (process.platform === 'win32' ? '' : ' Then restart this session.')
+  const text = `${missing()} Then restart this session.`
   const reply = (id, result) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, result }) + '\n')
   createInterface({ input: process.stdin }).on('line', (line) => {
     let m

@@ -39,6 +39,8 @@ for (const cpu of ['x64', 'arm64']) {
 const dir = join(work, 'hyperseven-design')
 cpSync(src, dir, { recursive: true })
 const p = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
-writeFileSync(join(dir, 'package.json'), JSON.stringify({ ...p, version, ...same, optionalDependencies }, null, 2) + '\n')
+// The launcher has the version of the app. A correction between two versions of the app is written in its package.json as 0.9.0-1.
+const own = p.version.startsWith(`${version}-`) ? p.version : version
+writeFileSync(join(dir, 'package.json'), JSON.stringify({ ...p, version: own, ...same, optionalDependencies }, null, 2) + '\n')
 pack(dir)
 rmSync(work, { recursive: true, force: true })

@@ -36,7 +36,10 @@ jobs:
           npx -y verdaccio@6 --config verdaccio.yaml --listen 0.0.0.0:4873 > verdaccio.log 2>&1 &
           for i in $(seq 1 40); do curl -sf localhost:4873/-/ping && break; sleep 1; done
           npm config set //localhost:4873/:_authToken nothing
-          for f in ./out/*.tgz; do npm publish "$f" --registry http://localhost:4873 --loglevel error; done
+          # An older launcher that only says OLD: npx has to take the newer one.
+          mkdir old; echo '{"name":"hyperseven-design","version":"0.9.0","bin":"old.js"}' > old/package.json; printf '#!/usr/bin/env node\nconsole.log("OLD")\n' > old/old.js
+          [ "$(jq -r .version npm/hyperseven-design/package.json)" = 0.9.0 ] || npm publish ./old --registry http://localhost:4873 --loglevel error
+          for f in ./out/*.tgz; do npm publish "$f" --tag latest --registry http://localhost:4873 --loglevel error; done
       - name: Run it with nothing else reachable
         run: |
           docker network create --internal sealed
@@ -58,3 +61,33 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - run: node tests/mcp.mjs status node npm/hyperseven-design/bin/hyperseven-design.mjs mcp
+  windows:
+    name: with the app on Windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Install the app as the guide says
+        shell: powershell
+        run: |
+          curl.exe -fsSL https://hypersevenlabs.com/design/agents.md -o guide.md
+          python tests/blocks.py blocks guide.md
+          powershell -ExecutionPolicy Bypass -File blocks/install-windows.ps1
+      - name: Install the launcher of this commit
+        shell: bash
+        run: npm install -g "./npm/hyperseven-design/$(cd npm/hyperseven-design && npm pack --silent)"
+      - name: The example in Windows PowerShell
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cd blocks; . ./poster.ps1
+          if ((Get-Item poster.pdf).Length -lt 1000) { throw 'no PDF' }
+          npx.cmd -y hyperseven-design where
+      - name: All of it
+        shell: bash
+        run: sh tests/run.sh blocks
+      - name: The program itself as the MCP server
+        shell: bash
+        run: node tests/mcp.mjs "$LOCALAPPDATA/Programs/HyperSeven Design/hyperseven-design.exe" mcp

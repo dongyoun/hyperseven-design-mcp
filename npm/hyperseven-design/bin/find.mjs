@@ -13,16 +13,21 @@ export function bundled() {
   try { return dirname(createRequire(import.meta.url).resolve(`hyperseven-design-linux-${process.arch}/package.json`)) } catch {}
 }
 
+const local = process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local')
+
 export function find() {
   const folders = {
     darwin: ['/Applications', join(homedir(), 'Applications')].map((d) => join(d, 'HyperSeven Design.app/Contents/MacOS')),
+    win32: [join(local, 'Programs', 'HyperSeven Design')],
     linux: [bundled(), linuxDir],
   }[process.platform] ?? []
-  return [process.env.HYPERSEVEN_DESIGN, ...folders.filter(Boolean).map((d) => join(d, 'hyperseven-design'))].find((p) => p && existsSync(p))
+  const name = process.platform === 'win32' ? 'hyperseven-design.exe' : 'hyperseven-design'
+  return [process.env.HYPERSEVEN_DESIGN, ...folders.filter(Boolean).map((d) => join(d, name))].find((p) => p && existsSync(p))
 }
 
 export function missing() {
-  if (process.platform === 'darwin') return `HyperSeven Design is not installed on this computer. After asking the person, get the app at ${PAGE} (macOS 12 or later) or follow section 1 of https://hypersevenlabs.com/design/agents.md .`
+  const needs = { darwin: 'macOS 12 or later', win32: 'Windows 10 or 11, x64' }[process.platform]
+  if (needs) return `HyperSeven Design is not installed on this computer. After asking the person, get the app at ${PAGE} (${needs}) or follow section 1 of https://hypersevenlabs.com/design/agents.md .`
   if (process.platform === 'linux') return 'The Linux program of HyperSeven Design is not here: npm left its package out. After asking the person, run `npx -y hyperseven-design install` (about 30 MB) to put it into ~/.local/opt/hyperseven-design.'
-  return `HyperSeven Design does not run on this system. It runs on macOS 12 or later and, without a window, on Linux (x64 and arm64). See ${PAGE}`
+  return `HyperSeven Design does not run on this system. It runs on macOS 12 or later, Windows 10 and 11 (x64) and, without a window, on Linux (x64 and arm64). See ${PAGE}`
 }

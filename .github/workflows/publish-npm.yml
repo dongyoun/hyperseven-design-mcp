@@ -22,12 +22,15 @@ jobs:
     outputs:
       new: ${{ steps.v.outputs.new }}
     steps:
+      - uses: actions/checkout@v7
       - id: v
         run: |
           APP=$(curl -fsSL https://hypersevenlabs.com/latest-design.json | jq -r .version)
+          OWN=$(jq -r .version npm/hyperseven-design/package.json)
+          case "$OWN" in "$APP"-*) WANT=$OWN;; *) WANT=$APP;; esac   # the same rule as in npm/build.mjs
           NPM=$(npm view hyperseven-design version)
-          echo "app $APP, npm $NPM"
-          if [ "$(printf '%s\n%s\n' "$APP" "$NPM" | sort -V | tail -1)" != "$NPM" ]; then echo new=yes >> "$GITHUB_OUTPUT"; fi
+          echo "app $APP, wanted $WANT, npm $NPM"
+          if [ "$(printf '%s\n%s\n' "$WANT" "$NPM" | sort -V | tail -1)" != "$NPM" ]; then echo new=yes >> "$GITHUB_OUTPUT"; fi
 
   test:
     needs: check

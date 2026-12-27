@@ -8,7 +8,7 @@ if [ "${SEALED:-}" ]; then
   if node -e 'fetch("https://hypersevenlabs.com/latest-design.json").then(() => process.exit(0), () => process.exit(1))'; then echo "the internet is open"; exit 1; fi
 fi
 cd "$(mktemp -d)"; ds() { npx -y hyperseven-design "$@"; }
-echo "=== First command, no install step"; ds --version; ds where
+echo "=== First command, no install step"; V=$(ds --version); echo "$V"; case "$V" in "hyperseven-design "[0-9]*) ;; *) exit 1;; esac; ds where
 echo "=== The example, as written"; cp "$B/poster.json" .; sh -e "$B/poster.sh" | tee out.txt
 [ "$(head -c 4 poster.pdf)" = "%PDF" ]; [ -s look.png ]; ls -l
 echo "=== No Korean without a Korean locale"; ds --help > help.txt; node -e 'const t=require("fs").readFileSync("help.txt","utf8")+require("fs").readFileSync("out.txt","utf8");const k=t.match(/.*[가-힣].*/g);if(k){console.error(k.slice(0,5).join("\n"));process.exit(1)}'
