@@ -1,0 +1,25 @@
+name: Published packages
+
+# Runs the README example with what is on npm now. Start it after a release: gh workflow run live.yml
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: ${{ matrix.image }} on ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, image: '20-bookworm-slim' }
+          - { runner: ubuntu-24.04, image: '22-alpine' }
+          - { runner: ubuntu-24.04-arm, image: '24-bookworm-slim' }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tests/blocks.py blocks
+      - run: docker run --rm --user node -v "$PWD/blocks:/blocks:ro" -v "$PWD/tests:/tests:ro" node:${{ matrix.image }} sh /tests/run.sh /blocks
