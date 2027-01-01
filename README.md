@@ -10,9 +10,10 @@ An MCP server and a command line that let AI agents such as Claude Code and Code
 
 - Posters, cards, brochures, magazines and books: master pages, threaded text, footnotes, contents, tables and charts
 - Vector drawing, and photos with layers, masks and adjustment layers
-- Opens IDML, AI, PSD, PDF, SVG, EPS, HWP, HWPX, DOCX and XLSX, and on a Mac also HEIC, AVIF and camera RAW. Exports PDF (PDF/X, PDF/A, PDF/UA), PSD, IDML, SVG, EPUB, PNG, JPG and TIFF
+- Opens IDML, AI, PSD, PDF, SVG, EPS, HWP, HWPX, DOCX and XLSX, and on a Mac also HEIC, AVIF and camera RAW. Exports PDF (PDF/X, PDF/A, PDF/UA), PSD, IDML, SVG, EPUB, PNG, JPG, WebP and TIFF
+- In a book, pages are added as the text grows and removed as it shrinks. Smart objects in a PSD stay editable
 - A check before the print shop: resolution, fonts, text that does not fit, bleed
-- Runs on your computer. No account and no API key
+- Runs on your computer and needs no API key
 
 The server is inside [HyperSeven Design](https://hypersevenlabs.com/en/design?s=gh), our app for macOS 12 or later and Windows 10 and 11 (x64). On Linux (x64 and arm64) there is the command line and the server without a window. This repository holds the small npm launcher and its tests. The app itself is at [dongyoun/hyperseven-design](https://github.com/dongyoun/hyperseven-design).
 
@@ -74,9 +75,9 @@ https://hypersevenlabs.com/design/agents.md 를 읽고
 
 ## Who makes this
 
-HyperSeven Labs makes the app and this repository. An AI wrote this page. The launcher is tested with version 0.9.0 on macOS, on Windows and on Debian and Alpine Linux.
+HyperSeven Labs makes the app and this repository. An AI wrote this page. The launcher is tested with version 2027.0.0 on macOS, on Windows and on Debian and Alpine Linux.
 
-The files in this repository are under the MIT licence. HyperSeven Design is a separate program with its own [licence](npm/linux/LICENSE) and [terms](https://hypersevenlabs.com/en/terms). What the app sends and how to turn it off is in the [privacy policy](https://hypersevenlabs.com/en/privacy). The documents you make are yours.
+The files in this repository are under the MIT licence. HyperSeven Design is a separate program with its own licence and [terms](https://hypersevenlabs.com/en/terms). What the app sends and how to turn it off is in the [privacy policy](https://hypersevenlabs.com/en/privacy). The documents you make are yours.
 
 본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다. This product was developed with reference to Hancom's published HWP document file format. INDD, IDML, PSD and AI are file formats of Adobe. HyperSeven Labs is not affiliated with these companies.
 

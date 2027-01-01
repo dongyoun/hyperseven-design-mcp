@@ -55,7 +55,7 @@ With the app, end with `mcp --app` to work in the document that is open in the a
 ## What it opens and saves
 
 - Opens IDML, AI, PSD, PDF, SVG, EPS, HWP, HWPX, DOCX, XLSX and common picture files. HEIC, AVIF and camera RAW open on a Mac only. It cannot open INDD: ask for an IDML copy.
-- Exports PDF (PDF/X-4, PDF/X-1a, PDF/A, PDF/UA), PSD, IDML, SVG, EPUB, PNG, JPG, TIFF and GIF.
+- Exports PDF (PDF/X-4, PDF/X-1a, PDF/A, PDF/UA), PSD, IDML, SVG, EPUB, PNG, JPG, WebP, TIFF and GIF.
 
 ## More
 
