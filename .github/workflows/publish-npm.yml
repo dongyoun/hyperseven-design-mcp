@@ -51,3 +51,4 @@ jobs:
       - run: npm --version && node npm/build.mjs out
       # Outside the main branch this only shows what would be published.
       - run: npm/publish.sh out ${{ github.ref != 'refs/heads/main' && '--dry-run' || '' }}
+        env: { npm_config_loglevel: verbose } # says why npm refuses, when it does
