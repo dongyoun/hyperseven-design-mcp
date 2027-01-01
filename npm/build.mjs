@@ -2,7 +2,7 @@
 // The two Linux packages hold the files of the published archives, unchanged, after a check of their SHA-256.
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -30,7 +30,10 @@ for (const cpu of ['x64', 'arm64']) {
   mkdirSync(dir)
   writeFileSync(join(work, 'a.tgz'), data)
   run('tar', ['-xzf', join(work, 'a.tgz'), '-C', dir, '--strip-components', '1'])
-  cpSync(licence, join(dir, 'LICENSE')) // the archive has the licences of the parts, not our own
+  if (!existsSync(join(dir, 'LICENSE'))) { // the 0.9 archives have the licences of the parts, not our own
+    if (!version.startsWith('0.')) throw new Error(`no LICENSE in ${url}`)
+    cpSync(licence, join(dir, 'LICENSE'))
+  }
   writeFileSync(join(dir, 'README.md'), `# ${name}\n\nThe command line and MCP server of [HyperSeven Design](https://hypersevenlabs.com/en/design) ${version} for Linux ${cpu}. One static program: it needs no fonts and no graphics driver.\n\nYou do not install this package yourself. [hyperseven-design](https://www.npmjs.com/package/hyperseven-design) brings it along: \`npx -y hyperseven-design --help\`.\n\nThe program is the one in ${url}\n\nThe licence is in LICENSE, and those of the open-source parts are in THIRD-PARTY-LICENSES.txt.\n\n본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다. This product was developed with reference to Hancom's published HWP document file format.\n`)
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name, version, description: `HyperSeven Design command line and MCP server for Linux ${cpu}. Installed by the hyperseven-design package.`, os: ['linux'], cpu: [cpu], ...same, license: 'SEE LICENSE IN LICENSE' }, null, 2) + '\n')
   pack(dir)
